@@ -1,0 +1,16 @@
+{
+  "name": "縁結び",
+  "short_name": "縁結び",
+  "start_url": "/enmusubi_for_pwa/",
+  "scope": "/enmusubi_for_pwa/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "icons": [
+    {
+      "src": "/enmusubi_for_pwa/icons/manual-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
