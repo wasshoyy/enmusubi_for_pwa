@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { calculateMinMoves } from './solver';
+import { calculateMinMovesInWorker } from './solver/client';
 
 const SIZE = 4;
 const PAIR_TARGET = 8;
@@ -305,12 +305,16 @@ export default function Home() {
   useEffect(() => {
     if (!solved || !initialBoard) return;
 
-    const registerClear = () => {
-      const result = calculateMinMoves(initialBoard, { includePath: true, timeoutMs: 15000, maxVisited: 2000000 });
+    const registerClear = async () => {
+      const result = await calculateMinMovesInWorker(initialBoard, { includePath: false, timeoutMs: 15000, maxVisited: 2000000 });
 
       setProblemInfo({
-        minMoves: Number.isInteger(Number(result.minMoves)) ? Number(result.minMoves) : null,
-        playerMinMoves: Number.isInteger(Number(moves)) ? Number(moves) : null,
+        minMoves: result.exact && Number.isInteger(result.minMoves)
+          ? result.minMoves
+          : null,
+        playerMinMoves: Number.isInteger(Number(moves))
+          ? Number(moves)
+        : null,
       });
     };
 
@@ -533,47 +537,11 @@ export default function Home() {
     }, 760);
   };
 
-  /*
   const playModelAnswer = async () => {
     if (!MODEL_ANSWER_ENABLED || !initialBoard || modelAnswerLoading) return;
     setModelAnswerLoading(true);
     try {
-      const response = await fetch(HIGHSCORES_API_PATH, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          mode: 'model',
-          initialBoard,
-        }),
-      });
-      const data = await response.json();
-      if (!response.ok) {
-        setReplayTitle(`模範解答の取得失敗: ${data.error ?? 'unknown error'}`);
-        return;
-      }
-      if (!Array.isArray(data.path)) {
-        setReplayTitle('模範解答を計算できませんでした');
-        return;
-      }
-      if (Number.isInteger(data.minMoves)) {
-        setProblemInfo((prev) => ({
-          minMoves: data.minMoves,
-          playerMinMoves: Number.isInteger(prev?.playerMinMoves) ? prev.playerMinMoves : null,
-          playerName: String(prev?.playerName ?? ''),
-        }));
-      }
-      replaySteps(initialBoard, data.path, `模範解答（最短 ${data.minMoves ?? '?'} 手）`);
-    } finally {
-      setModelAnswerLoading(false);
-    }
-  };
-  */
-
-  const playModelAnswer = async () => {
-    if (!MODEL_ANSWER_ENABLED || !initialBoard || modelAnswerLoading) return;
-    setModelAnswerLoading(true);
-    try {
-      const result = calculateMinMoves(initialBoard, { includePath: true, timeoutMs: 15000, maxVisited: 2000000 });
+      const result = await calculateMinMovesInWorker(initialBoard, { includePath: true, timeoutMs: 15000, maxVisited: 2000000 });
 
       if (!Array.isArray(result.path)) {
         setReplayTitle('模範解答を計算できませんでした');

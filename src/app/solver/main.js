@@ -1,4 +1,3 @@
-
 const SIZE = 4;
 const CELL_COUNT = SIZE * SIZE;
 const PAIR_TARGET = 8;
